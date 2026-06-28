@@ -6,6 +6,20 @@ Built with **Laravel 11 + Filament 3**, shipped with **FrankenPHP + Docker** (au
 
 ---
 
+## Screenshots
+
+| Dashboard | Traceability certificate |
+| --- | --- |
+| ![Dashboard](docs/dashboard.png) | ![Traceability certificate](docs/trace-certificate.png) |
+
+| Export container builder | Forward trace — "where did it go?" |
+| --- | --- |
+| ![Export container builder](docs/export-builder.png) | ![Forward trace](docs/forward-trace.png) |
+
+> Screens use fictional demo data — generate it with [`DemoSeeder`](database/seeders/DemoSeeder.php) (`php artisan db:seed --class=DemoSeeder`).
+
+---
+
 ## The domain
 
 Gum arabic — *Hashab* (Acacia senegal) and *Talha* (Acacia seyal) — is bought raw from vendors, cleaned/kibbled into graded lots, then packed into numbered, sealed containers for export. Food‑grade buyers require certified traceability: any shipped container must trace back to its vendor, region of origin, and harvest date.
