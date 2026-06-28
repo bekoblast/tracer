@@ -1,0 +1,15 @@
+# FrankenPHP / Caddy config for Tracer.
+# SERVER_NAME controls the domain and TLS:
+#   - a real hostname (tracer.example.com) -> automatic Let's Encrypt HTTPS
+#   - ":80" -> plain HTTP (local testing)
+{
+	frankenphp
+	# Uncomment and set for Let's Encrypt notifications:
+	# email {$ACME_EMAIL}
+}
+
+{$SERVER_NAME:localhost} {
+	root * /app/public
+	encode zstd br gzip
+	php_server
+}

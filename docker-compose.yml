@@ -1,0 +1,61 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tracer-app:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Domain + TLS: set to your hostname for automatic HTTPS, e.g. tracer.example.com
+      SERVER_NAME: ${APP_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+      APP_NAME: Tracer
+      COMPANY_NAME: ${COMPANY_NAME}
+      APP_ENV: production
+      APP_KEY: ${APP_KEY}
+      APP_DEBUG: "false"
+      APP_URL: https://${APP_DOMAIN}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:-tracer}
+      DB_USERNAME: ${DB_USERNAME:-tracer}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    volumes:
+      - caddy_data:/data        # TLS certificates (persist across restarts)
+      - caddy_config:/config
+      - app_storage:/app/storage
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-tracer}
+      MARIADB_USER: ${DB_USERNAME:-tracer}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Loaded once, on first initialisation, to seed the migrated history.
+      - ./deploy/tracer_seed.sql:/docker-entrypoint-initdb.d/01-tracer-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  caddy_data:
+  caddy_config:
+  app_storage:
+  db_data:
