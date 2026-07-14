@@ -4,14 +4,15 @@ services:
       context: .
       dockerfile: Dockerfile
     image: tracer-app:latest
+    container_name: tracer-app
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      # Domain + TLS: set to your hostname for automatic HTTPS, e.g. tracer.example.com
-      SERVER_NAME: ${APP_DOMAIN}
-      ACME_EMAIL: ${ACME_EMAIL}
+      # Sits behind the host Caddy reverse proxy, which terminates TLS for
+      # tracer.beko-cloud.work — this container just serves plain HTTP internally.
+      SERVER_NAME: ":80"
       APP_NAME: Tracer
       COMPANY_NAME: ${COMPANY_NAME}
       APP_ENV: production
@@ -27,13 +28,9 @@ services:
       SESSION_DRIVER: database
       CACHE_STORE: database
       QUEUE_CONNECTION: database
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"   # HTTP/3
+    networks:
+      - web
     volumes:
-      - caddy_data:/data        # TLS certificates (persist across restarts)
-      - caddy_config:/config
       - app_storage:/app/storage
 
   db:
@@ -53,9 +50,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+    networks:
+      - web
+
+networks:
+  web:
+    external: true
 
 volumes:
-  caddy_data:
-  caddy_config:
   app_storage:
   db_data:
